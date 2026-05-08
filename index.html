@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fragmentos - Álbum de Recuerdos</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Permanent+Marker&family=Bebas+Neue&family=Montserrat:wght@400;700&family=La+Belle+Aurore&family=Caveat:wght@700&display=swap');
+
+        :root {
+            --blanco-crema: #fdfaf3;
+            --cuero: #1c140d;
+            --oro-mate: #b08d57;
+            --linea-cuaderno: rgba(176, 141, 87, 0.12);
+            --speed: 1.1s;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0d0d0d;
+            background-image: radial-gradient(circle, #1f1812 0%, #000 100%);
+            font-family: 'Libre Caslon Text', serif;
+            overflow: hidden;
+        }
+
+        .viewport { width: 100%; display: flex; justify-content: center; perspective: 2000px; }
+
+        .book-container {
+            position: relative;
+            width: 460px;
+            height: 640px;
+            transform-style: preserve-3d;
+            transition: transform var(--speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .page {
+            position: absolute;
+            width: 100%; height: 100%;
+            top: 0; left: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform var(--speed) cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%; height: 100%;
+            backface-visibility: hidden;
+            padding: 55px 45px 75px 45px;
+            background-color: var(--blanco-crema);
+            background-image: linear-gradient(var(--linea-cuaderno) 1px, transparent 1px);
+            background-size: 100% 28px;
+            box-shadow: inset 25px 0 50px rgba(0,0,0,0.08), 0 0 25px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .back { transform: rotateY(180deg); }
+        .page.flipped { transform: rotateY(-180deg); }
+
+        /* DECORACIONES */
+        .lips-stamp {
+            position: absolute;
+            width: 80px; height: 50px;
+            background: radial-gradient(ellipse at center, rgba(186, 12, 47, 0.25) 0%, transparent 70%);
+            border-radius: 50%; opacity: 0.6; transform: rotate(-15deg); pointer-events: none;
+        }
+        .lips-stamp::before, .lips-stamp::after {
+            content: ''; position: absolute; width: 40px; height: 15px; background: rgba(186, 12, 47, 0.35); border-radius: 20px 20px 0 0; left: 20px;
+        }
+        .lips-stamp::before { top: 10px; transform: rotate(-5deg); }
+        .lips-stamp::after { bottom: 10px; transform: rotate(5deg) scaleY(-1); }
+
+        .vichy-tape {
+            position: absolute;
+            background-color: #fff;
+            background-image: linear-gradient(90deg, rgba(200, 0, 0, 0.15) 50%, transparent 50%), linear-gradient(rgba(200, 0, 0, 0.15) 50%, transparent 50%);
+            background-size: 12px 12px; box-shadow: 1px 1px 4px rgba(0,0,0,0.15); z-index: 8; pointer-events: none;
+        }
+
+        /* TÍTULOS COLLAGE */
+        .collage-title {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-bottom: 25px; z-index: 5;
+        }
+
+        .letter {
+            display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 40px; font-size: 1.4rem; text-transform: uppercase; box-shadow: 2px 3px 5px rgba(0,0,0,0.25); border-radius: 2px; font-weight: bold; user-select: none;
+        }
+
+        .style-a { background: #ffd166; color: #2b2d42; font-family: 'Bebas Neue', sans-serif; transform: rotate(-4deg); }
+        .style-b { background: #ef476f; color: #fff; font-family: 'Permanent Marker', cursive; transform: rotate(3deg); }
+        .style-c { background: #06d6a0; color: #fff; font-family: 'Special Elite', serif; transform: rotate(-2deg); }
+        .style-d { background: #118ab2; color: #fff; font-family: 'Montserrat', sans-serif; transform: rotate(5deg); font-weight: 700; }
+        .style-e { background: #073b4c; color: #ffd166; font-family: 'Caveat', cursive; transform: rotate(-3deg); }
+        .style-f { background: #f7fff7; color: #ef476f; font-family: 'Courier New', monospace; transform: rotate(2deg); border: 1px solid #ef476f; }
+        .style-g { background: #ffe5ec; color: #2b2d42; font-family: 'Libre Caslon Text', serif; transform: rotate(-5deg); }
+
+        .poem-body { font-size: 0.92rem; line-height: 28px; color: #222; text-align: justify; letter-spacing: -0.015em; word-spacing: -0.01em; margin: 0; z-index: 3; }
+        .first-letter-cap { float: left; font-family: 'Cinzel', serif; font-size: 2.8rem; line-height: 0.8; padding-top: 6px; padding-right: 8px; color: var(--oro-mate); }
+
+        .footer-info { position: absolute; bottom: 30px; left: 0; width: 100%; text-align: center; font-family: 'Montserrat'; font-size: 0.55rem; letter-spacing: 4px; opacity: 0.4; color: var(--cuero); z-index: 10; }
+
+        .cover-front, .cover-back { 
+            background: var(--cuero) !important; justify-content: center !important; align-items: center; background-image: none !important;
+        }
+
+        .border-deco { border: 1px solid var(--oro-mate); height: 90%; width: 85%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+    </style>
+</head>
+<body>
+
+    <div class="viewport">
+        <div class="book-container" id="book">
+            
+            <!-- PAG 1: PORTADA -->
+            <div class="page">
+                <div class="front cover-front">
+                    <div class="border-deco">
+                        <div class="vichy-tape" style="top: 20px; left: -10px; width: 100px; height: 25px; transform: rotate(-30deg);"></div>
+                        <div class="collage-title">
+                            <span class="letter style-a">f</span><span class="letter style-b">r</span><span class="letter style-c">a</span><span class="letter style-d">g</span><span class="letter style-e">m</span><span class="letter style-f">e</span><span class="letter style-g">n</span><span class="letter style-a">t</span><span class="letter style-b">o</span><span class="letter style-c">s</span>
+                        </div>
+                        <p style="color: var(--oro-mate); font-family: 'Montserrat'; letter-spacing: 5px; font-size: 0.60rem;">CUADERNO DE MEMORIAS</p>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="lips-stamp" style="top: 30px; right: 20px;"></div>
+                    <div class="collage-title" style="margin-top: 10px;">
+                        <span class="letter style-d">f</span><span class="letter style-e">l</span><span class="letter style-f">o</span><span class="letter style-a">r</span>
+                    </div>
+                    <p class="poem-body"><span class="first-letter-cap">T</span>al cual como te encontré. Tal cual como me encontraste. Como si ambos hubiéramos llegado tarde a nuestras propias vidas y, aun así, coincidido exactamente en el mismo borde del abismo. Tú con tus sombras suaves. Yo con mis silencios torpes. Tú escondiendo jardines bajo la piel. Yo fingiendo que el invierno no me había dejado ramas rotas en el pecho. Y qué extraña manera tiene el destino de acercar dos fuegos cansados. Qué extraña manera tiene la tristeza de reconocer otra tristeza y sentarse a su lado sin hacer preguntas. Porque no creo que hayas llegado por accidente. No creo en las casualidades cuando alguien mira como tú miras.</p>
+                    <div class="footer-info">01</div>
+                </div>
+            </div>
+
+            <!-- PAG 2: CONTINUACIÓN FLOR -->
+            <div class="page">
+                <div class="front">
+                    <p class="poem-body" style="margin-top: 15px;">No creo en las casualidades cuando alguien mira como tú miras: como si el mundo todavía pudiera salvarse con un poco de tu ternura. Y eras flor. Flor en la manera de hablar despacio. Flor en la manera de callar sin herir el silencio. Flor en esa costumbre tuya de existir suavemente, como existen las lluvias pequeñas o las cartas que nunca terminan de olvidarse. Entonces entendí que hay personas que no aparecen: florecen. Florecen en mitad del ruido. Florecen en mitad del miedo. Florecen incluso dentro de uno, donde todo parecía seco. Y desde que te encontré, algo en mí dejó de sentirse vacío. Como si mi corazón, tan acostumbrado a las ruinas, hubiera descubierto de pronto que también podía parecerse a un jardín.</p>
+                    <div class="footer-info">02</div>
+                </div>
+                <div class="back">
+                    <div class="collage-title" style="margin-top: 10px;">
+                        <span class="letter style-g">p</span><span class="letter style-a">é</span><span class="letter style-b">t</span><span class="letter style-c">a</span><span class="letter style-d">l</span><span class="letter style-e">o</span><span class="letter style-f">s</span>
+                        <span class="letter style-g" style="background:transparent; box-shadow:none; width:10px;"></span>
+                        <span class="letter style-a">y</span>
+                        <span class="letter style-g" style="background:transparent; box-shadow:none; width:10px;"></span>
+                        <span class="letter style-b">e</span><span class="letter style-c">s</span><span class="letter style-d">p</span><span class="letter style-e">i</span><span class="letter style-f">n</span><span class="letter style-g">a</span><span class="letter style-a">s</span>
+                    </div>
+                    <p class="poem-body"><span class="first-letter-cap">S</span>iempre hay algo nuevo que aprender de ti. Como si nunca terminaras de abrirte del todo, como si fueras una casa donde cambian de lugar las habitaciones mientras camino. Algunos días me toca ser detective: café en mano, ojeras pequeñas, paciencia de quien busca señales en medio del humo. Entonces aprendo tus días de cariño, esos donde hablas suave y el mundo parece menos cansado alrededor tuyo. Después llegan los lunes. Los lunes tuyos. Y yo, como un gato atento a la lluvia y al ruido de la cocina, me preparo para encontrarme con la frialdad de tu interior.</p>
+                    <div class="footer-info">03</div>
+                </div>
+            </div>
+
+            <!-- PAG 3: CONTINUACIÓN PÉTALOS / BELLA BLANCA -->
+            <div class="page">
+                <div class="front">
+                    <p class="poem-body" style="margin-top: 15px;">Pero incluso ahí, incluso cuando te vuelves invierno, algo en ti termina derritiéndose entre mis manos torpes. Y los demás días, como buen hombre enamorado y un poco perdido, aprendo a amarte con pan, con cartas, con silencios, con esa ternura doméstica de las cosas pequeñas. Porque a veces eres espina. Espina comprendida. Lo eres cuando el ruido de las personas te cansa, cuando el mundo se vuelve demasiado mundo y hasta respirar parece una tarea incómoda. Entonces te cierras. Entonces pinchas. Entonces escondes la suavidad como quien esconde una herida. Pero otras veces… otras veces llego demasiado temprano a ti o demasiado tarde a tu tristeza, y te vuelves pétalo. Pétalo apenas abierto temblando bajo la lluvia.</p>
+                    <div class="footer-info">04</div>
+                </div>
+                <div class="back">
+                    <div class="collage-title" style="margin-top: 10px;">
+                        <span class="letter style-e">b</span><span class="letter style-f">e</span><span class="letter style-g">l</span><span class="letter style-a">l</span><span class="letter style-b">a</span>
+                        <span class="letter style-g" style="background:transparent; box-shadow:none; width:10px;"></span>
+                        <span class="letter style-c">b</span><span class="letter style-d">l</span><span class="letter style-e">a</span><span class="letter style-f">n</span><span class="letter style-g">c</span><span class="letter style-a">a</span>
+                    </div>
+                    <p class="poem-body"><span class="first-letter-cap">B</span>ella Blanca, muchacha de manos quietas y ojos donde descansa la lluvia. A veces pienso que fuiste hecha con el silencio de las madrugadas y con esa tristeza pequeña que tienen las flores cuando nadie las mira. Caminas despacio, como si el mundo pudiera romperse debajo de tus pasos, como si cargaras un jardín secreto entre las costillas y tuvieras miedo de que alguien lo arranque. Bella Blanca, qué manera tan delicada tienes de existir. Incluso el viento parece hablar más bajo cuando pasas, incluso la noche acomoda sus sombras para no tocarte demasiado fuerte. Y yo te miro como miran los niños las primeras nevadas.</p>
+                    <div class="footer-info">05</div>
+                </div>
+            </div>
+
+            <!-- PAG 4: NIÑA -->
+            <div class="page">
+                <div class="front">
+                    <div class="collage-title">
+                        <span class="letter style-b">n</span><span class="letter style-c">i</span><span class="letter style-d">ñ</span><span class="letter style-e">a</span>
+                    </div>
+                    <p class="poem-body"><span class="first-letter-cap">T</span>ienes esa costumbre peligrosa de parecer inocente mientras desordenas mi mundo. Caminas como niña distraída, con los ojos llenos de curiosidad y de pequeñas tormentas, y yo, que juraba entender el amor, termino siguiéndote como quien sigue una canción en otra habitación. Porque eres así: mitad ternura, mitad travesura. A veces hablas y siento que alguien dejó abiertas las ventanas de la mañana y de todo el universo. Gracias por ser la flor, la espina y la niña. Gracias por ser tú, tal cual te encontré y tal cual me encontraste en este borde del abismo que ahora llamamos nuestro hogar. Te amo por siempre.</p>
+                    <div class="footer-info">06</div>
+                </div>
+                <div class="back cover-back">
+                    <div class="border-deco">
+                        <div class="vichy-tape" style="bottom: 20px; right: -10px; width: 100px; height: 25px; transform: rotate(30deg);"></div>
+                        <div class="collage-title">
+                            <span class="letter style-b">t</span><span class="letter style-c">e</span>
+                            <span class="letter style-g" style="background:transparent; box-shadow:none; width:15px;"></span>
+                            <span class="letter style-d">a</span><span class="letter style-e">m</span><span class="letter style-f">o</span>
+                        </div>
+                        <p style="color: var(--oro-mate); font-family: 'Montserrat'; letter-spacing: 5px; font-size: 0.60rem;">POR SIEMPRE</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const pages = document.querySelectorAll('.page');
+        const book = document.getElementById('book');
+        let openPages = 0;
+
+        pages.forEach((page, index) => {
+            page.style.zIndex = pages.length - index;
+            page.addEventListener('click', function() {
+                if (!this.classList.contains('flipped')) {
+                    this.classList.add('flipped');
+                    openPages++;
+                    this.style.zIndex = 10 + index;
+                    book.style.transform = "translateX(230px)";
+                } else {
+                    this.classList.remove('flipped');
+                    openPages--;
+                    if(openPages === 0) book.style.transform = "translateX(0px)";
+                    setTimeout(() => { this.style.zIndex = pages.length - index; }, 550);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
